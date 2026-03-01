@@ -1,828 +1,1257 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <base target="_top" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <title>Submit Your Business Problem</title>
     <style>
+      /* ===== RESET & TOKENS ===== */
       :root {
-        --bg: #070a12;
-        --text: #eaf0ff;
-        --muted: rgba(234, 240, 255, 0.7);
-        --stroke: rgba(234, 240, 255, 0.14);
-        --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
-        --r: 18px;
-        --r2: 14px;
-        --focus: 0 0 0 4px rgba(120, 160, 255, 0.18);
+        --navy: #0b1228;
+        --navy-light: #111a38;
+        --surface: #151d3a;
+        --surface-hover: #1a2444;
+        --border: rgba(148, 163, 207, 0.12);
+        --border-focus: rgba(99, 133, 255, 0.5);
+        --text: #e8ecf8;
+        --text-secondary: rgba(200, 210, 240, 0.72);
+        --text-muted: rgba(180, 195, 230, 0.5);
+        --accent: #637dff;
+        --accent-light: #8da0ff;
+        --accent-glow: rgba(99, 125, 255, 0.18);
+        --success: #3ecf8e;
+        --error: #f87171;
+        --warning: #fbbf24;
+        --radius: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 20px;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+        --shadow-md: 0 4px 20px rgba(0,0,0,0.35);
+        --shadow-lg: 0 12px 40px rgba(0,0,0,0.45);
+        --transition: 0.2s ease;
       }
-      * {
-        box-sizing: border-box;
-      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
       body {
-        margin: 0;
-        font-family:
-          Inter,
-          system-ui,
-          Segoe UI,
-          Roboto,
-          Arial;
-        background: var(--bg);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        background: var(--navy);
         color: var(--text);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
       }
-      .bg {
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        background:
-          radial-gradient(
-            900px 600px at 15% 20%,
-            rgba(80, 130, 255, 0.16),
-            transparent 60%
-          ),
-          radial-gradient(
-            900px 600px at 85% 10%,
-            rgba(255, 120, 200, 0.12),
-            transparent 60%
-          ),
-          radial-gradient(
-            900px 600px at 70% 85%,
-            rgba(120, 255, 200, 0.1),
-            transparent 60%
-          );
+
+      /* ===== NAVBAR ===== */
+      .navbar {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        background: rgba(11, 18, 40, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border);
       }
-      .wrap {
-        width: min(980px, 92vw);
-        margin: 34px auto 40px;
-        position: relative;
+      .navbar-inner {
+        max-width: 1120px; margin: 0 auto;
+        padding: 0 24px; height: 64px;
+        display: flex; align-items: center; justify-content: space-between;
       }
-      .hero {
-        padding: 10px 4px 18px;
+      .nav-brand {
+        display: flex; align-items: center; gap: 10px;
+        text-decoration: none; color: var(--text);
       }
-      .brand {
-        display: flex;
-        gap: 14px;
-        align-items: flex-start;
+      .nav-logo {
+        width: 36px; height: 36px; border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), #4f46e5);
+        display: grid; place-items: center; flex-shrink: 0;
       }
-      .logo {
-        width: 44px;
-        height: 44px;
-        border-radius: 14px;
-        background: rgba(255, 255, 255, 0.07);
-        border: 1px solid var(--stroke);
-        display: grid;
-        place-items: center;
-        box-shadow: var(--shadow);
+      .nav-logo svg { width: 20px; height: 20px; color: #fff; }
+      .nav-brand-text { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+      .nav-links { display: flex; align-items: center; gap: 6px; }
+      .nav-link {
+        padding: 8px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 500;
+        color: var(--text-secondary); text-decoration: none; transition: var(--transition);
       }
-      .logo svg {
-        width: 22px;
-        height: 22px;
-        color: #dce6ff;
+      .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+      .nav-cta {
+        margin-left: 8px; padding: 9px 20px; border-radius: 10px;
+        background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 600;
+        text-decoration: none; transition: var(--transition); border: none; cursor: pointer;
       }
-      h1 {
-        margin: 0 0 6px;
-        font-size: clamp(22px, 3vw, 34px);
-        letter-spacing: -0.02em;
+      .nav-cta:hover { background: var(--accent-light); transform: translateY(-1px); }
+      .nav-toggle { display: none; background: none; border: none; color: var(--text); cursor: pointer; padding: 8px; }
+
+      /* ===== SECTIONS ===== */
+      .section { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+      .section-label {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 14px; border-radius: 999px;
+        background: var(--accent-glow); border: 1px solid rgba(99,125,255,0.2);
+        font-size: 12.5px; font-weight: 600; color: var(--accent-light);
+        margin-bottom: 16px;
       }
-      .sub {
-        margin: 0;
-        color: var(--muted);
-        line-height: 1.45;
+      .section-title {
+        font-size: clamp(24px, 3.5vw, 36px); font-weight: 800;
+        letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 12px;
       }
-      .trust {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin: 14px 0 0 58px;
+      .section-subtitle {
+        font-size: 16px; color: var(--text-secondary); max-width: 560px; line-height: 1.55;
       }
-      .pill {
-        padding: 8px 10px;
-        border-radius: 999px;
-        border: 1px solid var(--stroke);
-        background: rgba(255, 255, 255, 0.04);
-        font-size: 12.5px;
-        color: rgba(234, 240, 255, 0.86);
+
+      /* ===== HERO ===== */
+      .hero { padding-top: 120px; padding-bottom: 60px; }
+      .hero-grid {
+        display: grid; grid-template-columns: 1fr 440px; gap: 48px; align-items: start;
       }
-      .card {
-        margin-top: 12px;
-        background: linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.08),
-          rgba(255, 255, 255, 0.05)
-        );
-        border: 1px solid var(--stroke);
-        border-radius: var(--r);
-        box-shadow: var(--shadow);
+      .hero-headline {
+        font-size: clamp(30px, 4.5vw, 48px); font-weight: 800;
+        letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 16px;
+      }
+      .hero-headline .accent { color: var(--accent-light); }
+      .hero-sub {
+        font-size: 17px; color: var(--text-secondary); line-height: 1.6;
+        margin-bottom: 28px; max-width: 480px;
+      }
+      .hero-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+      .badge {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 8px 14px; border-radius: 999px;
+        background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+        font-size: 13px; font-weight: 500; color: rgba(200,210,240,0.85);
+      }
+      .badge svg { width: 15px; height: 15px; color: var(--accent-light); flex-shrink: 0; }
+      .hero-illustration {
+        width: 100%; max-width: 420px; margin: 0 auto 20px;
+        display: block;
+      }
+      .hero-illustration svg { width: 100%; height: auto; }
+
+      /* ===== FORM CARD ===== */
+      .form-card {
+        background: linear-gradient(180deg, rgba(21,29,58,0.95), rgba(17,26,56,0.98));
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg);
         overflow: hidden;
       }
-      form {
-        padding: 18px;
+      .form-header {
+        padding: 20px 24px 16px;
+        border-bottom: 1px solid var(--border);
       }
-      .grid2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
+      .form-header h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+      .form-header p { font-size: 13.5px; color: var(--text-secondary); }
+      .form-body { padding: 20px 24px 24px; }
+
+      /* Step indicator */
+      .step-indicator {
+        display: flex; align-items: center; gap: 0; margin-bottom: 24px;
       }
-      .field {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        position: relative;
+      .step-dot {
+        width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+        font-size: 13px; font-weight: 700; border: 2px solid var(--border);
+        background: transparent; color: var(--text-muted); transition: var(--transition);
+        flex-shrink: 0;
       }
-      .field > span {
-        font-weight: 600;
-        font-size: 13px;
-        color: rgba(234, 240, 255, 0.92);
+      .step-dot.active { border-color: var(--accent); color: var(--accent-light); background: var(--accent-glow); }
+      .step-dot.done { border-color: var(--success); color: #fff; background: var(--success); }
+      .step-dot.done svg { width: 14px; height: 14px; }
+      .step-line {
+        flex: 1; height: 2px; background: var(--border); margin: 0 8px; transition: var(--transition);
       }
-      input,
-      select,
-      textarea {
-        width: 100%;
-        padding: 12px;
-        border-radius: 12px;
-        border: 1px solid rgba(234, 240, 255, 0.14);
-        background: rgba(0, 0, 0, 0.22);
-        color: var(--text);
-        outline: none;
-        transition: 0.18s ease;
+      .step-line.active { background: var(--accent); }
+      .step-labels { display: flex; justify-content: space-between; margin: -4px 0 20px; }
+      .step-label { font-size: 12px; color: var(--text-muted); transition: var(--transition); }
+      .step-label.active { color: var(--accent-light); }
+
+      /* Step panels */
+      .step-panel { display: none; animation: fadeUp 0.3s ease; }
+      .step-panel.active { display: block; }
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
       }
-      textarea {
-        resize: vertical;
-        min-height: 140px;
+
+      /* Form fields */
+      .field { margin-bottom: 16px; }
+      .field-label {
+        display: block; font-size: 13px; font-weight: 600;
+        color: rgba(200,210,240,0.9); margin-bottom: 6px;
       }
-      input::placeholder,
-      textarea::placeholder {
-        color: rgba(234, 240, 255, 0.45);
+      .field-label .req { color: var(--error); margin-left: 2px; }
+      .field-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+      .field-error { font-size: 12px; color: var(--error); margin-top: 4px; display: none; }
+      .field-error.show { display: block; }
+      .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      input, select, textarea {
+        width: 100%; padding: 11px 14px; border-radius: var(--radius);
+        border: 1px solid var(--border); background: rgba(0,0,0,0.25);
+        color: var(--text); font-family: inherit; font-size: 14px;
+        outline: none; transition: var(--transition);
       }
-      input:focus,
-      select:focus,
-      textarea:focus {
-        border-color: rgba(160, 190, 255, 0.55);
-        box-shadow: var(--focus);
+      input::placeholder, textarea::placeholder { color: var(--text-muted); }
+      select { cursor: pointer; appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%236b7fa8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 14px center;
+        padding-right: 36px;
       }
-      .counter {
-        position: absolute;
-        right: 10px;
-        bottom: 10px;
-        font-size: 12px;
-        color: rgba(234, 240, 255, 0.55);
+      select option { background: var(--navy-light); color: var(--text); }
+      textarea { resize: vertical; min-height: 130px; line-height: 1.5; }
+      input:focus, select:focus, textarea:focus {
+        border-color: var(--border-focus);
+        box-shadow: 0 0 0 3px var(--accent-glow);
       }
-      .hint {
-        border-radius: 12px;
-        border: 1px dashed rgba(234, 240, 255, 0.18);
-        padding: 12px;
-        background: rgba(255, 255, 255, 0.03);
+      input.invalid, select.invalid, textarea.invalid {
+        border-color: var(--error); box-shadow: 0 0 0 3px rgba(248,113,113,0.12);
       }
-      .hint p {
-        margin: 0;
-        color: rgba(234, 240, 255, 0.7);
-        font-size: 13px;
-        line-height: 1.45;
+      .char-count {
+        text-align: right; font-size: 12px; color: var(--text-muted); margin-top: 4px;
       }
-      .uploader {
-        margin-top: 16px;
-        border-radius: 14px;
-        border: 1px solid rgba(234, 240, 255, 0.12);
-        background: rgba(0, 0, 0, 0.18);
-        padding: 14px;
+      .char-count.warn { color: var(--warning); }
+
+      /* Hint card in form */
+      .form-hint-card {
+        padding: 14px; border-radius: var(--radius);
+        background: rgba(99,125,255,0.06); border: 1px solid rgba(99,125,255,0.12);
+        margin-bottom: 16px;
       }
-      .uhead {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
+      .form-hint-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+      .form-hint-card b { color: var(--accent-light); font-weight: 600; }
+
+      /* Upload area */
+      .upload-section {
+        margin-bottom: 16px; padding: 16px; border-radius: var(--radius-lg);
+        border: 1px solid var(--border); background: rgba(0,0,0,0.15);
       }
-      .uhead h3 {
-        margin: 0;
-        font-size: 14px;
+      .upload-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+      .upload-header h3 { font-size: 14px; font-weight: 600; }
+      .upload-header p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+      .upload-btn {
+        padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+        background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+        color: var(--text-secondary); cursor: pointer; transition: var(--transition);
       }
-      .uhead p {
-        margin: 4px 0 0;
-        color: rgba(234, 240, 255, 0.65);
-        font-size: 12.5px;
-      }
+      .upload-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
       .dropzone {
-        margin-top: 12px;
-        padding: 16px;
-        border-radius: 14px;
-        border: 1px dashed rgba(234, 240, 255, 0.22);
-        background: rgba(255, 255, 255, 0.03);
-        cursor: pointer;
-        transition: 0.18s ease;
+        padding: 20px; border-radius: var(--radius);
+        border: 2px dashed rgba(148,163,207,0.18); background: rgba(0,0,0,0.1);
+        cursor: pointer; transition: var(--transition); text-align: center;
       }
-      .dropzone.drag {
-        border-color: rgba(160, 190, 255, 0.75);
-        background: rgba(120, 160, 255, 0.12);
+      .dropzone:hover { border-color: rgba(148,163,207,0.3); background: rgba(0,0,0,0.15); }
+      .dropzone.drag { border-color: var(--accent); background: var(--accent-glow); }
+      .dz-content { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+      .dz-icon {
+        width: 44px; height: 44px; border-radius: 12px;
+        background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+        display: grid; place-items: center;
       }
-      .dzInner {
-        display: flex;
-        align-items: center;
-        gap: 12px;
+      .dz-icon svg { width: 22px; height: 22px; color: var(--text-secondary); }
+      .dz-text { font-size: 13.5px; font-weight: 500; color: var(--text-secondary); }
+      .dz-text span { color: var(--accent-light); }
+      .dz-sub { font-size: 12px; color: var(--text-muted); }
+      .file-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+      .file-item {
+        display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+        border-radius: var(--radius); background: rgba(0,0,0,0.2); border: 1px solid var(--border);
       }
-      .dzIcon {
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
-        border: 1px solid rgba(234, 240, 255, 0.14);
-        background: rgba(255, 255, 255, 0.04);
-        display: grid;
-        place-items: center;
+      .file-icon {
+        width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center;
+        flex-shrink: 0; font-size: 11px; font-weight: 700; text-transform: uppercase;
       }
-      .dzIcon svg {
-        width: 22px;
-        height: 22px;
-        color: rgba(234, 240, 255, 0.85);
+      .file-icon.pdf { background: rgba(239,68,68,0.15); color: #f87171; }
+      .file-icon.img { background: rgba(59,130,246,0.15); color: #60a5fa; }
+      .file-icon.doc { background: rgba(99,125,255,0.15); color: var(--accent-light); }
+      .file-icon.xls { background: rgba(34,197,94,0.15); color: #4ade80; }
+      .file-icon.gen { background: rgba(148,163,207,0.1); color: var(--text-muted); }
+      .file-meta { flex: 1; min-width: 0; }
+      .file-meta b { display: block; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .file-meta span { font-size: 12px; color: var(--text-muted); }
+      .file-remove {
+        width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+        background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.15);
+        color: var(--error); cursor: pointer; transition: var(--transition); flex-shrink: 0;
       }
-      .fileList {
-        list-style: none;
-        padding: 10px 0 0;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
+      .file-remove:hover { background: rgba(248,113,113,0.2); }
+      .file-remove svg { width: 14px; height: 14px; }
+
+      /* Voice recorder */
+      .voice-section {
+        margin-bottom: 16px; padding: 16px; border-radius: var(--radius-lg);
+        border: 1px solid var(--border); background: rgba(0,0,0,0.15);
       }
-      .fileItem {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        padding: 10px;
-        border: 1px solid rgba(234, 240, 255, 0.12);
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.03);
+      .voice-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      .voice-header-text h3 { font-size: 14px; font-weight: 600; }
+      .voice-header-text p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+      .voice-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .voice-btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+        border: 1px solid var(--border); background: rgba(255,255,255,0.06);
+        color: var(--text-secondary); cursor: pointer; transition: var(--transition);
+        font-family: inherit;
       }
-      .fileMeta {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
+      .voice-btn:hover:not(:disabled) { background: rgba(255,255,255,0.1); color: var(--text); }
+      .voice-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+      .voice-btn svg { width: 16px; height: 16px; }
+      .voice-btn.recording {
+        background: rgba(248,113,113,0.15); border-color: rgba(248,113,113,0.3); color: var(--error);
       }
-      .fileMeta b {
-        font-size: 13px;
+      .voice-timer {
+        font-size: 13px; font-weight: 600; color: var(--error);
+        font-variant-numeric: tabular-nums; display: none; min-width: 44px;
       }
-      .fileMeta span {
-        font-size: 12px;
-        color: rgba(234, 240, 255, 0.55);
+      .voice-timer.show { display: inline-block; }
+      .voice-playback { margin-top: 12px; display: none; }
+      .voice-playback.show { display: block; }
+      .voice-playback audio { width: 100%; max-height: 40px; }
+      .voice-remove {
+        margin-top: 8px; font-size: 12px; color: var(--text-muted); font-family: inherit;
+        background: none; border: none; cursor: pointer; text-decoration: underline;
       }
-      .btn {
-        border: none;
-        padding: 11px 14px;
-        border-radius: 14px;
-        cursor: pointer;
-        font-weight: 700;
-        background: rgba(255, 255, 255, 0.08);
-        color: rgba(234, 240, 255, 0.92);
-        border: 1px solid rgba(234, 240, 255, 0.16);
-        transition: 0.18s ease;
+      .voice-remove:hover { color: var(--error); }
+
+      /* Buttons */
+      .btn-row { display: flex; gap: 12px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+      .btn-primary {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 13px 28px; border-radius: var(--radius);
+        background: linear-gradient(135deg, var(--accent), #4f46e5);
+        color: #fff; font-size: 14px; font-weight: 700; border: none;
+        cursor: pointer; transition: var(--transition); font-family: inherit;
+        box-shadow: 0 2px 12px rgba(99,125,255,0.3);
       }
-      .btn:hover {
-        transform: translateY(-1px);
+      .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(99,125,255,0.4); }
+      .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+      .btn-secondary {
+        padding: 13px 24px; border-radius: var(--radius);
+        background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+        color: var(--text-secondary); font-size: 14px; font-weight: 600;
+        cursor: pointer; transition: var(--transition); font-family: inherit;
       }
-      .btn:disabled {
-        opacity: 0.55;
-        cursor: not-allowed;
-        transform: none;
+      .btn-secondary:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+      .status-text { font-size: 13px; color: var(--text-secondary); }
+      .form-footer {
+        padding: 14px 24px; border-top: 1px solid var(--border);
+        font-size: 12px; color: var(--text-muted);
+        display: flex; align-items: center; gap: 6px;
       }
-      .primary {
-        background: linear-gradient(
-          135deg,
-          rgba(120, 160, 255, 0.55),
-          rgba(255, 120, 200, 0.35)
-        );
-        border: 1px solid rgba(220, 230, 255, 0.25);
+      .form-footer svg { width: 14px; height: 14px; color: var(--success); flex-shrink: 0; }
+
+      /* ===== PROBLEMS SECTION ===== */
+      .problems { padding-top: 80px; padding-bottom: 80px; }
+      .problems-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px;
       }
-      .ghost {
-        background: rgba(255, 255, 255, 0.04);
+      .problem-card {
+        padding: 24px; border-radius: var(--radius-lg);
+        background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+        transition: var(--transition);
       }
-      .voiceBox {
-        margin-top: 14px;
-        padding: 14px;
-        border-radius: 14px;
-        border: 1px solid rgba(234, 240, 255, 0.12);
-        background: rgba(0, 0, 0, 0.18);
-        display: flex;
-        justify-content: space-between;
-        gap: 14px;
-        align-items: center;
+      .problem-card:hover { background: rgba(255,255,255,0.05); border-color: rgba(148,163,207,0.2); transform: translateY(-2px); }
+      .problem-icon {
+        width: 44px; height: 44px; border-radius: 12px;
+        display: grid; place-items: center; margin-bottom: 14px;
       }
-      .voiceBox h3 {
-        margin: 0;
-        font-size: 14px;
+      .problem-icon svg { width: 22px; height: 22px; }
+      .problem-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+      .problem-card p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; }
+
+      /* ===== FEATURES SECTION ===== */
+      .features { padding-top: 80px; padding-bottom: 80px; }
+      .features-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px;
       }
-      .voiceBox p {
-        margin: 4px 0 0;
-        color: rgba(234, 240, 255, 0.65);
-        font-size: 12.5px;
+      .feature-card {
+        padding: 24px; border-radius: var(--radius-lg);
+        background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+        border: 1px solid var(--border); transition: var(--transition);
       }
-      .vright {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        align-items: center;
+      .feature-card:hover { border-color: rgba(99,125,255,0.2); transform: translateY(-2px); }
+      .feature-icon {
+        width: 40px; height: 40px; border-radius: 10px;
+        background: var(--accent-glow); border: 1px solid rgba(99,125,255,0.15);
+        display: grid; place-items: center; margin-bottom: 14px;
       }
-      audio {
-        max-width: 260px;
+      .feature-icon svg { width: 20px; height: 20px; color: var(--accent-light); }
+      .feature-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+      .feature-card p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; }
+
+      /* ===== TIMELINE SECTION ===== */
+      .timeline-section { padding-top: 80px; padding-bottom: 80px; }
+      .timeline { max-width: 640px; margin: 36px auto 0; position: relative; }
+      .timeline::before {
+        content: ''; position: absolute; left: 23px; top: 0; bottom: 0;
+        width: 2px; background: var(--border);
       }
-      .actions {
-        margin-top: 16px;
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        flex-wrap: wrap;
+      .timeline-item { display: flex; gap: 20px; padding-bottom: 36px; position: relative; }
+      .timeline-item:last-child { padding-bottom: 0; }
+      .timeline-num {
+        width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+        display: grid; place-items: center;
+        background: var(--accent-glow); border: 2px solid rgba(99,125,255,0.25);
+        font-size: 16px; font-weight: 800; color: var(--accent-light);
+        position: relative; z-index: 1;
       }
-      .status {
-        font-size: 13px;
-        color: rgba(234, 240, 255, 0.75);
+      .timeline-content { padding-top: 10px; }
+      .timeline-content h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+      .timeline-content p { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+
+      /* ===== FOOTER ===== */
+      .site-footer {
+        border-top: 1px solid var(--border); padding: 32px 24px; text-align: center;
+        font-size: 13px; color: var(--text-muted);
       }
-      .footerNote {
-        margin-top: 12px;
-        color: rgba(234, 240, 255, 0.55);
-        font-size: 12px;
-        line-height: 1.45;
-        border-top: 1px solid rgba(234, 240, 255, 0.1);
-        padding-top: 12px;
+
+      /* ===== SUCCESS OVERLAY ===== */
+      .success-overlay {
+        display: none; position: fixed; inset: 0; z-index: 200;
+        background: rgba(11,18,40,0.92); backdrop-filter: blur(12px);
+        justify-content: center; align-items: center;
       }
-      .foot {
-        margin-top: 14px;
-        text-align: center;
-        color: rgba(234, 240, 255, 0.45);
-        font-size: 12px;
+      .success-overlay.show { display: flex; }
+      .success-box {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius-xl); padding: 40px 48px; text-align: center;
+        max-width: 420px; box-shadow: var(--shadow-lg);
       }
-      @media (max-width: 740px) {
-        .grid2 {
-          grid-template-columns: 1fr;
+      .success-icon {
+        width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 20px;
+        background: rgba(62,207,142,0.12); border: 2px solid rgba(62,207,142,0.3);
+        display: grid; place-items: center;
+      }
+      .success-icon svg { width: 32px; height: 32px; color: var(--success); }
+      .success-box h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+      .success-box p { font-size: 14px; color: var(--text-secondary); margin-bottom: 24px; }
+      .success-box button {
+        padding: 12px 32px; border-radius: var(--radius);
+        background: var(--accent); color: #fff; font-size: 14px; font-weight: 700;
+        border: none; cursor: pointer; transition: var(--transition); font-family: inherit;
+      }
+      .success-box button:hover { background: var(--accent-light); }
+
+      /* ===== MOBILE STICKY SUBMIT ===== */
+      .mobile-sticky {
+        display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+        padding: 12px 20px; background: rgba(11,18,40,0.95); backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+      }
+      .mobile-sticky button { width: 100%; }
+
+      /* ===== RESPONSIVE ===== */
+      @media (max-width: 900px) {
+        .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+        .problems-grid, .features-grid { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 640px) {
+        .nav-links { display: none; }
+        .nav-links.open {
+          display: flex; flex-direction: column;
+          position: absolute; top: 64px; left: 0; right: 0;
+          background: rgba(11,18,40,0.97); backdrop-filter: blur(16px);
+          padding: 16px 24px; border-bottom: 1px solid var(--border);
         }
-        .trust {
-          margin-left: 0;
-        }
-        .voiceBox {
-          flex-direction: column;
-          align-items: flex-start;
-        }
-        audio {
-          max-width: 100%;
-        }
+        .nav-toggle { display: block; }
+        .problems-grid, .features-grid { grid-template-columns: 1fr; }
+        .field-row { grid-template-columns: 1fr; }
+        .hero-headline { font-size: 28px; }
+        .voice-header { flex-direction: column; align-items: flex-start; }
+        .mobile-sticky { display: block; }
+        .btn-row .btn-primary.main-submit { display: none; }
       }
+
+      /* ===== FOCUS ACCESSIBILITY ===== */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
     </style>
   </head>
 
   <body>
-    <div class="bg"></div>
-    <main class="wrap">
-      <header class="hero">
-        <div class="brand">
-          <div class="logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 2l9 5v10l-9 5-9-5V7l9-5Z"
-                stroke="currentColor"
-                stroke-width="1.5"
-              />
-              <path
-                d="M8.5 12.2l2.2 2.2 4.8-5"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="navbar-inner">
+        <a href="#" class="nav-brand">
+          <div class="nav-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5Z" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12.2l2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="nav-brand-text">FixOps</span>
+        </a>
+        <div class="nav-links" id="navLinks">
+          <a href="#problems" class="nav-link">What We Solve</a>
+          <a href="#features" class="nav-link">What You Get</a>
+          <a href="#how" class="nav-link">How It Works</a>
+          <a href="#submit-form" class="nav-cta">Submit Problem</a>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="section hero" id="hero">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <!-- Inline SVG illustration -->
+          <div class="hero-illustration" aria-hidden="true">
+            <svg viewBox="0 0 480 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="40" y="60" width="200" height="140" rx="12" fill="rgba(99,125,255,0.08)" stroke="rgba(99,125,255,0.2)" stroke-width="1.5"/>
+              <rect x="56" y="82" width="120" height="8" rx="4" fill="rgba(99,125,255,0.15)"/>
+              <rect x="56" y="100" width="80" height="8" rx="4" fill="rgba(99,125,255,0.1)"/>
+              <rect x="56" y="118" width="160" height="24" rx="6" fill="rgba(99,125,255,0.06)" stroke="rgba(99,125,255,0.15)" stroke-width="1"/>
+              <rect x="56" y="152" width="160" height="24" rx="6" fill="rgba(99,125,255,0.06)" stroke="rgba(99,125,255,0.15)" stroke-width="1"/>
+              <rect x="240" y="40" width="200" height="200" rx="14" fill="rgba(99,125,255,0.05)" stroke="rgba(99,125,255,0.15)" stroke-width="1.5"/>
+              <rect x="260" y="62" width="60" height="60" rx="8" fill="rgba(62,207,142,0.1)" stroke="rgba(62,207,142,0.2)" stroke-width="1"/>
+              <rect x="340" y="62" width="80" height="8" rx="4" fill="rgba(200,210,240,0.12)"/>
+              <rect x="340" y="78" width="60" height="8" rx="4" fill="rgba(200,210,240,0.08)"/>
+              <rect x="260" y="138" width="160" height="6" rx="3" fill="rgba(99,125,255,0.08)"/>
+              <rect x="260" y="152" width="120" height="6" rx="3" fill="rgba(99,125,255,0.06)"/>
+              <rect x="260" y="176" width="100" height="36" rx="8" fill="rgba(99,125,255,0.12)" stroke="rgba(99,125,255,0.2)" stroke-width="1"/>
+              <text x="285" y="200" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="rgba(141,160,255,0.8)">Submit</text>
+              <circle cx="140" cy="260" r="22" fill="rgba(99,125,255,0.08)" stroke="rgba(99,125,255,0.15)" stroke-width="1.5"/>
+              <path d="M132 260l5 5 10-10" stroke="rgba(62,207,142,0.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="176" y1="260" x2="220" y2="260" stroke="rgba(148,163,207,0.15)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <circle cx="240" cy="260" r="22" fill="rgba(99,125,255,0.08)" stroke="rgba(99,125,255,0.15)" stroke-width="1.5"/>
+              <path d="M233 255v10M228 260h10" stroke="rgba(99,125,255,0.5)" stroke-width="2" stroke-linecap="round"/>
+              <rect x="244" y="252" width="10" height="16" rx="2" fill="rgba(99,125,255,0.15)"/>
+              <line x1="276" y1="260" x2="320" y2="260" stroke="rgba(148,163,207,0.15)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <circle cx="340" cy="260" r="22" fill="rgba(62,207,142,0.08)" stroke="rgba(62,207,142,0.2)" stroke-width="1.5"/>
+              <path d="M334 260l4 4 8-8" stroke="rgba(62,207,142,0.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <div>
-            <h1>Tell us what’s broken — we’ll make it work.</h1>
-            <p class="sub">
-              Submit your business problem. Upload files or record a voice note.
-              We’ll respond with a clear solution plan.
-            </p>
-          </div>
-        </div>
-        <div class="trust">
-          <div class="pill">✅ Centralize data</div>
-          <div class="pill">📊 Live dashboards</div>
-          <div class="pill">⚙️ Automation</div>
-          <div class="pill">🔒 Private</div>
-        </div>
-      </header>
-
-      <section class="card">
-        <form id="form">
-          <div class="grid2">
-            <label class="field">
-              <span>Name</span>
-              <input
-                name="name"
-                required
-                minlength="2"
-                placeholder="Your name"
-              />
-            </label>
-            <label class="field">
-              <span>Email</span>
-              <input
-                name="email"
-                type="email"
-                required
-                placeholder="you@company.com"
-              />
-            </label>
-            <label class="field">
-              <span>Phone</span>
-              <input
-                name="phone"
-                required
-                minlength="8"
-                placeholder="+91 98765 43210"
-              />
-            </label>
-            <label class="field">
-              <span>Business Type</span>
-              <select name="businessType" required>
-                <option value="" selected disabled>Select</option>
-                <option>Real Estate</option>
-                <option>Training / Institute</option>
-                <option>Agency / Services</option>
-                <option>Retail / Store</option>
-                <option>Manufacturing</option>
-                <option>Other</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="grid2" style="margin-top: 14px">
-            <label class="field">
-              <span>Urgency</span>
-              <select name="urgency" required>
-                <option value="" selected disabled>Select</option>
-                <option>Low (this month)</option>
-                <option>Medium (this week)</option>
-                <option>High (ASAP)</option>
-              </select>
-            </label>
-            <div class="field hint">
-              <span>Write it like this</span>
-              <p>
-                <b>Where data lives</b> (WhatsApp/Excel/apps),
-                <b>who uses it</b>, and <b>output</b> you want (dashboard, lead
-                history, reminders, TAT).
-              </p>
+          <h1 class="hero-headline">Tell us what's broken.<br/><span class="accent">We'll make it work.</span></h1>
+          <p class="hero-sub">Submit your business problem with files or a voice note. Our team responds with a clear, actionable solution plan — no guesswork, no delays.</p>
+          <div class="hero-badges">
+            <div class="badge">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 10h16M4 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Centralized data
+            </div>
+            <div class="badge">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 14l4-4 3 3 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Live dashboards
+            </div>
+            <div class="badge">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>
+              Automation
+            </div>
+            <div class="badge">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Private &amp; secure
             </div>
           </div>
+        </div>
 
-          <label class="field" style="margin-top: 14px">
-            <span>Describe the issue (detailed)</span>
-            <textarea
-              name="problem"
-              id="problem"
-              required
-              rows="7"
-              placeholder="Example: Leads come on WhatsApp, assignment is manual, no follow-up tracking, owners ask daily updates. Need capture + assignment + reminders + dashboard + lead history + TAT."
-            ></textarea>
-            <div class="counter"><span id="count">0</span>/2000</div>
-          </label>
-
-          <div class="uploader">
-            <div class="uhead">
-              <div>
-                <h3>Upload files (optional)</h3>
-                <p>Excel, PDF, images, docs. Drag & drop supported.</p>
-              </div>
-              <label class="btn ghost">
-                <input id="fileInput" type="file" multiple hidden />
-                Add files
-              </label>
+        <!-- FORM CARD -->
+        <div class="form-card" id="submit-form">
+          <div class="form-header">
+            <h2>Submit your problem</h2>
+            <p>We'll review and respond within 24 hours.</p>
+          </div>
+          <div class="form-body">
+            <!-- Step indicator -->
+            <div class="step-indicator">
+              <div class="step-dot active" id="dot1">1</div>
+              <div class="step-line" id="line1"></div>
+              <div class="step-dot" id="dot2">2</div>
+            </div>
+            <div class="step-labels">
+              <span class="step-label active" id="label1">Contact &amp; business</span>
+              <span class="step-label" id="label2">Problem &amp; attachments</span>
             </div>
 
-            <div id="dropzone" class="dropzone" tabindex="0">
-              <div class="dzInner">
-                <div class="dzIcon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M12 16V8"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                    />
-                    <path
-                      d="M8.5 11.5 12 8l3.5 3.5"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                    <path
-                      d="M20 16.5a4.5 4.5 0 0 0-4.2-4.48A6 6 0 1 0 4.2 15"
-                      stroke="currentColor"
-                      stroke-width="1.4"
-                      stroke-linecap="round"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <b>Drop files here</b>
-                  <div
-                    style="color: rgba(234, 240, 255, 0.55); font-size: 12.5px"
-                  >
-                    or click “Add files”
+            <form id="form" novalidate>
+              <!-- STEP 1 -->
+              <div class="step-panel active" id="step1">
+                <div class="field-row">
+                  <div class="field">
+                    <label class="field-label" for="fname">Full name <span class="req">*</span></label>
+                    <input id="fname" name="name" required minlength="2" placeholder="Jane Smith" autocomplete="name" />
+                    <div class="field-error" id="err-name">Please enter your full name.</div>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="femail">Email <span class="req">*</span></label>
+                    <input id="femail" name="email" type="email" required placeholder="jane@company.com" autocomplete="email" />
+                    <div class="field-error" id="err-email">Enter a valid email address.</div>
                   </div>
                 </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label class="field-label" for="fphone">Phone <span class="req">*</span></label>
+                    <input id="fphone" name="phone" type="tel" required minlength="8" placeholder="+91 98765 43210" autocomplete="tel" />
+                    <div class="field-error" id="err-phone">Enter a valid phone number.</div>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="fbiz">Business type <span class="req">*</span></label>
+                    <select id="fbiz" name="businessType" required>
+                      <option value="" selected disabled>Select industry</option>
+                      <option>Real Estate</option>
+                      <option>Training / Institute</option>
+                      <option>Agency / Services</option>
+                      <option>Retail / Store</option>
+                      <option>Manufacturing</option>
+                      <option>Other</option>
+                    </select>
+                    <div class="field-error" id="err-biz">Select your business type.</div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="furgency">Urgency <span class="req">*</span></label>
+                  <select id="furgency" name="urgency" required>
+                    <option value="" selected disabled>How soon do you need this?</option>
+                    <option>Low (this month)</option>
+                    <option>Medium (this week)</option>
+                    <option>High (ASAP)</option>
+                  </select>
+                  <div class="field-hint">Helps us prioritize your request.</div>
+                  <div class="field-error" id="err-urgency">Select the urgency level.</div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn-primary" id="nextBtn">Continue to details
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <ul id="fileList" class="fileList"></ul>
+              <!-- STEP 2 -->
+              <div class="step-panel" id="step2">
+                <div class="form-hint-card">
+                  <p>Describe: <b>where your data lives</b> (WhatsApp, Excel, apps), <b>who uses it</b>, and the <b>output</b> you need (dashboard, reminders, lead tracking, TAT).</p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="fproblem">Describe the issue <span class="req">*</span></label>
+                  <textarea id="fproblem" name="problem" required rows="6" placeholder="Example: Leads come on WhatsApp, assignment is manual, no follow-up tracking. We need automated capture, assignment, reminders, a dashboard, and TAT reporting."></textarea>
+                  <div class="char-count"><span id="charCount">0</span> / 2000</div>
+                  <div class="field-error" id="err-problem">Please describe the issue in at least 20 characters.</div>
+                </div>
+
+                <!-- File upload -->
+                <div class="upload-section">
+                  <div class="upload-header">
+                    <div>
+                      <h3>Attachments <span style="font-weight:400;color:var(--text-muted)">(optional)</span></h3>
+                      <p>Excel, PDF, images, docs — up to 8 files</p>
+                    </div>
+                    <label class="upload-btn" tabindex="0">
+                      <input id="fileInput" type="file" multiple hidden />
+                      + Add files
+                    </label>
+                  </div>
+                  <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop files here or click to browse">
+                    <div class="dz-content">
+                      <div class="dz-icon">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 11.5 12 8l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 16.5a4.5 4.5 0 0 0-4.2-4.48A6 6 0 1 0 4.2 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                      </div>
+                      <div class="dz-text">Drop files here or <span>browse</span></div>
+                      <div class="dz-sub">PDF, DOCX, XLSX, PNG, JPG — max 5 MB each</div>
+                    </div>
+                  </div>
+                  <ul id="fileList" class="file-list"></ul>
+                </div>
+
+                <!-- Voice note -->
+                <div class="voice-section">
+                  <div class="voice-header">
+                    <div class="voice-header-text">
+                      <h3>Voice note <span style="font-weight:400;color:var(--text-muted)">(optional)</span></h3>
+                      <p>Record a quick explanation — great for complex issues.</p>
+                    </div>
+                    <div class="voice-controls">
+                      <span class="voice-timer" id="voiceTimer">0:00</span>
+                      <button type="button" class="voice-btn" id="recordBtn">
+                        <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="2" width="6" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M5 10a7 7 0 0 0 14 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 19v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        Record
+                      </button>
+                      <button type="button" class="voice-btn" id="stopBtn" disabled>
+                        <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+                        Stop
+                      </button>
+                    </div>
+                  </div>
+                  <div class="voice-playback" id="voicePlayback">
+                    <audio id="audio" controls></audio>
+                    <button type="button" class="voice-remove" id="voiceRemove">Remove recording</button>
+                  </div>
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" class="btn-secondary" id="backBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;margin-right:4px"><path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Back
+                  </button>
+                  <button type="submit" class="btn-primary main-submit" id="submitBtn">
+                    Submit Problem
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 2 11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 2 15 22l-4-9-9-4 20-7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <div class="status-text" id="status"></div>
+                </div>
+              </div>
+            </form>
           </div>
-
-          <div class="voiceBox">
-            <div>
-              <h3>Voice note (optional)</h3>
-              <p>Quickly explain the issue. Helps when it’s complex.</p>
-            </div>
-            <div class="vright">
-              <button type="button" class="btn" id="recordBtn">
-                🎙️ Record
-              </button>
-              <button type="button" class="btn ghost" id="stopBtn" disabled>
-                Stop
-              </button>
-              <audio id="audio" controls hidden></audio>
-            </div>
-          </div>
-
-          <div class="actions">
-            <button class="btn primary" id="submitBtn" type="submit">
-              Submit Problem
-            </button>
-            <div class="status" id="status"></div>
-          </div>
-
-          <div class="footerNote">
+          <div class="form-footer">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             Your details stay private. We contact you only about this request.
           </div>
-        </form>
-      </section>
+        </div>
+      </div>
+    </section>
 
-      <footer class="foot">
-        © YourBrand — Custom systems that remove daily operational friction.
-      </footer>
-    </main>
+    <!-- PROBLEMS WE SOLVE -->
+    <section class="section problems" id="problems">
+      <div class="section-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Common pain points
+      </div>
+      <h2 class="section-title">Problems we solve every day</h2>
+      <p class="section-subtitle">If any of these sound familiar, you're in the right place.</p>
+      <div class="problems-grid">
+        <div class="problem-card">
+          <div class="problem-icon" style="background:rgba(248,113,113,0.1)">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="#f87171" stroke-width="2" stroke-linecap="round"/><path d="M10.3 3.3 1.6 18a2 2 0 0 0 1.7 3h17.4a2 2 0 0 0 1.7-3L13.7 3.3a2 2 0 0 0-3.4 0Z" stroke="#f87171" stroke-width="1.8"/></svg>
+          </div>
+          <h3>Data scattered everywhere</h3>
+          <p>WhatsApp, Excel, emails, paper — nothing talks to each other and reporting is manual.</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon" style="background:rgba(251,191,36,0.1)">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fbbf24" stroke-width="1.8"/><path d="M12 6v6l4 2" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Follow-ups fall through cracks</h3>
+          <p>No reminders, no tracking — leads go cold and tasks get missed daily.</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon" style="background:rgba(99,125,255,0.1)">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="#637dff" stroke-width="1.8"/><circle cx="9" cy="7" r="4" stroke="#637dff" stroke-width="1.8"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="#637dff" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Team has no visibility</h3>
+          <p>Owners ask for daily updates because there's no live dashboard or shared view.</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon" style="background:rgba(62,207,142,0.1)">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" stroke="#3ecf8e" stroke-width="1.8"/><path d="M14 2v6h6" stroke="#3ecf8e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Manual repetitive work</h3>
+          <p>Copy-pasting data between sheets, sending the same messages, generating reports by hand.</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon" style="background:rgba(168,85,247,0.1)">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 16l4-8 4 4 5-8" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>No performance metrics</h3>
+          <p>Can't measure TAT, conversion rates, or team efficiency — decisions are gut-based.</p>
+        </div>
+        <div class="problem-card">
+          <div class="problem-icon" style="background:rgba(236,72,153,0.1)">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" stroke="#ec4899" stroke-width="1.8"/></svg>
+          </div>
+          <h3>Customer communication gaps</h3>
+          <p>No centralized log — you forget what was discussed and clients feel ignored.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT YOU GET -->
+    <section class="section features" id="features">
+      <div class="section-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M22 4 12 14.01l-3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Deliverables
+      </div>
+      <h2 class="section-title">What you get from us</h2>
+      <p class="section-subtitle">We don't just listen — we ship working solutions.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Solution blueprint</h3>
+          <p>A clear document with architecture, tools, and timeline before any work begins.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18M9 21V9" stroke="currentColor" stroke-width="1.8"/></svg>
+          </div>
+          <h3>Custom dashboard</h3>
+          <p>Live, auto-updating dashboards your team can access from any device.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10Z" stroke="currentColor" stroke-width="1.8"/><path d="M2 12h20" stroke="currentColor" stroke-width="1.8"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" stroke="currentColor" stroke-width="1.8"/></svg>
+          </div>
+          <h3>Workflow automation</h3>
+          <p>Automated assignments, follow-ups, reminders, and notifications — no manual work.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 20h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" stroke="currentColor" stroke-width="1.8"/></svg>
+          </div>
+          <h3>Data consolidation</h3>
+          <p>All your scattered data cleaned, merged, and structured into one source of truth.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Performance tracking</h3>
+          <p>TAT, conversion rates, and team metrics updated automatically — no more guesswork.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" stroke="currentColor" stroke-width="1.8"/></svg>
+          </div>
+          <h3>Ongoing support</h3>
+          <p>Post-delivery support, training, and iteration so your systems keep improving.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section timeline-section" id="how">
+      <div style="text-align:center">
+        <div class="section-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>
+          Process
+        </div>
+        <h2 class="section-title">How it works</h2>
+        <p class="section-subtitle" style="margin:0 auto">From submission to solution in four simple steps.</p>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-num">1</div>
+          <div class="timeline-content">
+            <h3>Submit your problem</h3>
+            <p>Fill out the form above with your issue, upload relevant files, or record a voice note.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-num">2</div>
+          <div class="timeline-content">
+            <h3>We analyze &amp; scope</h3>
+            <p>Our team reviews your submission and maps out the best tools, architecture, and approach.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-num">3</div>
+          <div class="timeline-content">
+            <h3>You approve the plan</h3>
+            <p>We share a solution blueprint with timeline and cost. You give the go-ahead.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-num">4</div>
+          <div class="timeline-content">
+            <h3>We build &amp; deliver</h3>
+            <p>Working system delivered, tested, and handed over with training and support.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      &copy; 2026 FixOps — Custom systems that remove daily operational friction.
+    </footer>
+
+    <!-- SUCCESS OVERLAY -->
+    <div class="success-overlay" id="successOverlay">
+      <div class="success-box">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M22 4 12 14.01l-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2>Submitted successfully!</h2>
+        <p>We've received your problem report and will contact you within 24 hours with next steps.</p>
+        <button id="successClose">Got it</button>
+      </div>
+    </div>
+
+    <!-- MOBILE STICKY -->
+    <div class="mobile-sticky" id="mobileSticky" style="display:none">
+      <button class="btn-primary" id="mobileSubmit" type="button" style="width:100%">Submit Problem</button>
+    </div>
 
     <script>
-      const form = document.getElementById("form");
-      const statusEl = document.getElementById("status");
-      const submitBtn = document.getElementById("submitBtn");
+      /* ===== DOM REFS ===== */
+      var form = document.getElementById('form');
+      var statusEl = document.getElementById('status');
+      var submitBtn = document.getElementById('submitBtn');
+      var nextBtn = document.getElementById('nextBtn');
+      var backBtn = document.getElementById('backBtn');
 
-      const problem = document.getElementById("problem");
-      const count = document.getElementById("count");
+      var step1 = document.getElementById('step1');
+      var step2 = document.getElementById('step2');
+      var dot1 = document.getElementById('dot1');
+      var dot2 = document.getElementById('dot2');
+      var line1 = document.getElementById('line1');
+      var label1 = document.getElementById('label1');
+      var label2 = document.getElementById('label2');
 
-      const fileInput = document.getElementById("fileInput");
-      const dropzone = document.getElementById("dropzone");
-      const fileList = document.getElementById("fileList");
+      var problemField = document.getElementById('fproblem');
+      var charCount = document.getElementById('charCount');
 
-      const recordBtn = document.getElementById("recordBtn");
-      const stopBtn = document.getElementById("stopBtn");
-      const audioEl = document.getElementById("audio");
+      var fileInput = document.getElementById('fileInput');
+      var dropzone = document.getElementById('dropzone');
+      var fileListEl = document.getElementById('fileList');
 
-      let selectedFiles = [];
-      let voiceBlob = null;
+      var recordBtn = document.getElementById('recordBtn');
+      var stopBtn = document.getElementById('stopBtn');
+      var audioEl = document.getElementById('audio');
+      var voicePlayback = document.getElementById('voicePlayback');
+      var voiceTimer = document.getElementById('voiceTimer');
+      var voiceRemove = document.getElementById('voiceRemove');
 
-      problem.addEventListener("input", () => {
-        if (problem.value.length > 2000)
-          problem.value = problem.value.slice(0, 2000);
-        count.textContent = String(problem.value.length);
+      var navToggle = document.getElementById('navToggle');
+      var navLinks = document.getElementById('navLinks');
+      var successOverlay = document.getElementById('successOverlay');
+      var successClose = document.getElementById('successClose');
+      var mobileSticky = document.getElementById('mobileSticky');
+      var mobileSubmit = document.getElementById('mobileSubmit');
+
+      var selectedFiles = [];
+      var voiceBlob = null;
+      var mediaRecorder = null;
+      var timerInterval = null;
+      var recordSeconds = 0;
+
+      /* ===== NAVBAR TOGGLE ===== */
+      navToggle.addEventListener('click', function() {
+        navLinks.classList.toggle('open');
+      });
+      navLinks.querySelectorAll('a').forEach(function(a) {
+        a.addEventListener('click', function() { navLinks.classList.remove('open'); });
       });
 
-      function setStatus(msg, isErr = false) {
-        statusEl.textContent = msg;
-        statusEl.style.color = isErr
-          ? "rgba(255,180,180,.95)"
-          : "rgba(234,240,255,.75)";
-      }
-
-      function bytesToHuman(bytes) {
-        const units = ["B", "KB", "MB", "GB"];
-        let i = 0,
-          b = bytes;
-        while (b >= 1024 && i < units.length - 1) {
-          b /= 1024;
-          i++;
+      /* ===== STEP NAVIGATION ===== */
+      function goToStep(n) {
+        if (n === 2) {
+          step1.classList.remove('active');
+          step2.classList.add('active');
+          dot1.classList.remove('active');
+          dot1.classList.add('done');
+          dot1.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          dot2.classList.add('active');
+          line1.classList.add('active');
+          label1.classList.remove('active');
+          label2.classList.add('active');
+          showMobileSticky(true);
+        } else {
+          step2.classList.remove('active');
+          step1.classList.add('active');
+          dot1.classList.add('active');
+          dot1.classList.remove('done');
+          dot1.textContent = '1';
+          dot2.classList.remove('active');
+          line1.classList.remove('active');
+          label1.classList.add('active');
+          label2.classList.remove('active');
+          showMobileSticky(false);
         }
-        return `${b.toFixed(b >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
+        document.getElementById('submit-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
 
+      function validateStep1() {
+        var valid = true;
+        var name = form.name.value.trim();
+        var email = form.email.value.trim();
+        var phone = form.phone.value.trim();
+        var biz = form.businessType.value;
+        var urgency = form.urgency.value;
+
+        toggleError('err-name', form.name, name.length < 2);
+        if (name.length < 2) valid = false;
+
+        toggleError('err-email', form.email, !email.includes('@') || email.length < 5);
+        if (!email.includes('@') || email.length < 5) valid = false;
+
+        toggleError('err-phone', form.phone, phone.length < 8);
+        if (phone.length < 8) valid = false;
+
+        toggleError('err-biz', form.businessType, !biz);
+        if (!biz) valid = false;
+
+        toggleError('err-urgency', form.urgency, !urgency);
+        if (!urgency) valid = false;
+
+        return valid;
+      }
+
+      function toggleError(errId, input, show) {
+        var el = document.getElementById(errId);
+        if (show) { el.classList.add('show'); input.classList.add('invalid'); }
+        else { el.classList.remove('show'); input.classList.remove('invalid'); }
+      }
+
+      nextBtn.addEventListener('click', function() {
+        if (validateStep1()) goToStep(2);
+      });
+      backBtn.addEventListener('click', function() { goToStep(1); });
+
+      /* ===== CHAR COUNTER ===== */
+      problemField.addEventListener('input', function() {
+        if (problemField.value.length > 2000) problemField.value = problemField.value.slice(0, 2000);
+        var len = problemField.value.length;
+        charCount.textContent = String(len);
+        charCount.parentElement.classList.toggle('warn', len > 1800);
+      });
+
+      /* ===== STATUS ===== */
+      function setStatus(msg, isErr) {
+        statusEl.textContent = msg;
+        statusEl.style.color = isErr ? 'var(--error)' : 'var(--text-secondary)';
+      }
+
+      /* ===== FILE HELPERS ===== */
+      function bytesToHuman(bytes) {
+        var units = ['B', 'KB', 'MB', 'GB'];
+        var i = 0, b = bytes;
+        while (b >= 1024 && i < units.length - 1) { b /= 1024; i++; }
+        return (b >= 10 || i === 0 ? b.toFixed(0) : b.toFixed(1)) + ' ' + units[i];
+      }
       function escapeHtml(s) {
-        return (s || "").replace(
-          /[&<>"']/g,
-          (c) =>
-            ({
-              "&": "&amp;",
-              "<": "&lt;",
-              ">": "&gt;",
-              '"': "&quot;",
-              "'": "&#039;",
-            })[c],
-        );
+        return (s || '').replace(/[&<>"']/g, function(c) {
+          return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c];
+        });
+      }
+      function getFileType(name) {
+        var ext = (name || '').split('.').pop().toLowerCase();
+        if (['pdf'].includes(ext)) return 'pdf';
+        if (['png','jpg','jpeg','gif','svg','webp'].includes(ext)) return 'img';
+        if (['doc','docx','txt','rtf'].includes(ext)) return 'doc';
+        if (['xls','xlsx','csv'].includes(ext)) return 'xls';
+        return 'gen';
+      }
+      function getFileExt(name) {
+        return (name || '').split('.').pop().toUpperCase().slice(0, 4);
       }
 
       function renderFiles() {
-        fileList.innerHTML = "";
-        selectedFiles.forEach((f, idx) => {
-          const li = document.createElement("li");
-          li.className = "fileItem";
-          li.innerHTML = `
-        <div class="fileMeta">
-          <b>${escapeHtml(f.name)}</b>
-          <span>${bytesToHuman(f.size)} • ${escapeHtml(f.type || "unknown")}</span>
-        </div>
-        <button type="button" class="btn ghost" data-rm="${idx}" style="padding:8px 10px;border-radius:12px;">Remove</button>
-      `;
-          fileList.appendChild(li);
+        fileListEl.innerHTML = '';
+        selectedFiles.forEach(function(f, idx) {
+          var li = document.createElement('li');
+          li.className = 'file-item';
+          var ft = getFileType(f.name);
+          li.innerHTML =
+            '<div class="file-icon ' + ft + '">' + getFileExt(f.name) + '</div>' +
+            '<div class="file-meta"><b>' + escapeHtml(f.name) + '</b><span>' + bytesToHuman(f.size) + '</span></div>' +
+            '<button type="button" class="file-remove" data-idx="' + idx + '" aria-label="Remove file"><svg viewBox="0 0 24 24" fill="none"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
+          fileListEl.appendChild(li);
         });
-
-        fileList.querySelectorAll("[data-rm]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const i = Number(btn.getAttribute("data-rm"));
-            selectedFiles.splice(i, 1);
+        fileListEl.querySelectorAll('.file-remove').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            selectedFiles.splice(Number(btn.getAttribute('data-idx')), 1);
             renderFiles();
           });
         });
       }
 
-      fileInput.addEventListener("change", (e) => {
-        selectedFiles.push(...Array.from(e.target.files || []));
+      fileInput.addEventListener('change', function(e) {
+        selectedFiles.push.apply(selectedFiles, Array.from(e.target.files || []));
         selectedFiles = selectedFiles.slice(0, 8);
         renderFiles();
-        fileInput.value = "";
+        fileInput.value = '';
       });
 
-      ["dragenter", "dragover"].forEach((ev) => {
-        dropzone.addEventListener(ev, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropzone.classList.add("drag");
+      ['dragenter', 'dragover'].forEach(function(ev) {
+        dropzone.addEventListener(ev, function(e) {
+          e.preventDefault(); e.stopPropagation();
+          dropzone.classList.add('drag');
         });
       });
-
-      ["dragleave", "drop"].forEach((ev) => {
-        dropzone.addEventListener(ev, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropzone.classList.remove("drag");
+      ['dragleave', 'drop'].forEach(function(ev) {
+        dropzone.addEventListener(ev, function(e) {
+          e.preventDefault(); e.stopPropagation();
+          dropzone.classList.remove('drag');
         });
       });
-
-      dropzone.addEventListener("drop", (e) => {
-        const files = Array.from(e.dataTransfer.files || []);
-        selectedFiles.push(...files);
+      dropzone.addEventListener('drop', function(e) {
+        selectedFiles.push.apply(selectedFiles, Array.from(e.dataTransfer.files || []));
         selectedFiles = selectedFiles.slice(0, 8);
         renderFiles();
       });
-
-      dropzone.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener('click', function() { fileInput.click(); });
 
       function fileToBase64(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onerror = () => reject(new Error("File read failed"));
-          reader.onload = () => {
-            const res = String(reader.result || "");
-            const base64 = res.split(",")[1] || "";
-            resolve(base64);
+        return new Promise(function(resolve, reject) {
+          var reader = new FileReader();
+          reader.onerror = function() { reject(new Error('File read failed')); };
+          reader.onload = function() {
+            var res = String(reader.result || '');
+            resolve(res.split(',')[1] || '');
           };
           reader.readAsDataURL(file);
         });
       }
 
-      // Voice recording
-      let mediaRecorder = null;
+      /* ===== VOICE RECORDING ===== */
+      function formatTime(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
 
-      recordBtn.addEventListener("click", async () => {
+      recordBtn.addEventListener('click', async function() {
         try {
           voiceBlob = null;
-          audioEl.hidden = true;
-          audioEl.src = "";
+          voicePlayback.classList.remove('show');
+          audioEl.src = '';
 
-          const stream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-          });
-          const chunks = [];
+          var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          var chunks = [];
           mediaRecorder = new MediaRecorder(stream);
 
-          mediaRecorder.ondataavailable = (e) => {
+          mediaRecorder.ondataavailable = function(e) {
             if (e.data && e.data.size > 0) chunks.push(e.data);
           };
-          mediaRecorder.onstop = () => {
-            stream.getTracks().forEach((t) => t.stop());
-            voiceBlob = new Blob(chunks, { type: "audio/webm" });
+          mediaRecorder.onstop = function() {
+            stream.getTracks().forEach(function(t) { t.stop(); });
+            voiceBlob = new Blob(chunks, { type: 'audio/webm' });
             audioEl.src = URL.createObjectURL(voiceBlob);
-            audioEl.hidden = false;
-            setStatus("Voice note ready.", false);
+            voicePlayback.classList.add('show');
+            voiceTimer.classList.remove('show');
+            clearInterval(timerInterval);
+            setStatus('Voice note ready.', false);
           };
 
           mediaRecorder.start();
           recordBtn.disabled = true;
+          recordBtn.classList.add('recording');
           stopBtn.disabled = false;
-          setStatus("Recording… click Stop when done", false);
+          recordSeconds = 0;
+          voiceTimer.textContent = '0:00';
+          voiceTimer.classList.add('show');
+          timerInterval = setInterval(function() {
+            recordSeconds++;
+            voiceTimer.textContent = formatTime(recordSeconds);
+          }, 1000);
+          setStatus('Recording…', false);
         } catch (e) {
-          setStatus("Microphone blocked/not available.", true);
+          setStatus('Microphone blocked or not available.', true);
         }
       });
 
-      stopBtn.addEventListener("click", () => {
-        if (mediaRecorder && mediaRecorder.state !== "inactive")
-          mediaRecorder.stop();
+      stopBtn.addEventListener('click', function() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
         recordBtn.disabled = false;
+        recordBtn.classList.remove('recording');
         stopBtn.disabled = true;
+        clearInterval(timerInterval);
       });
 
-      form.addEventListener("submit", async (e) => {
+      voiceRemove.addEventListener('click', function() {
+        voiceBlob = null;
+        audioEl.src = '';
+        voicePlayback.classList.remove('show');
+      });
+
+      /* ===== MOBILE STICKY ===== */
+      function showMobileSticky(show) {
+        if (window.innerWidth <= 640) {
+          mobileSticky.style.display = show ? 'block' : 'none';
+        }
+      }
+      mobileSubmit.addEventListener('click', function() {
+        submitBtn.click();
+      });
+
+      /* ===== SUCCESS OVERLAY ===== */
+      successClose.addEventListener('click', function() {
+        successOverlay.classList.remove('show');
+      });
+
+      /* ===== FORM SUBMIT ===== */
+      form.addEventListener('submit', async function(e) {
         e.preventDefault();
         submitBtn.disabled = true;
-        setStatus("Submitting…", false);
+        mobileSubmit.disabled = true;
+        setStatus('Submitting…', false);
 
         try {
-          const fd = new FormData(form);
-          const name = String(fd.get("name") || "").trim();
-          const email = String(fd.get("email") || "").trim();
-          const phone = String(fd.get("phone") || "").trim();
-          const businessType = String(fd.get("businessType") || "");
-          const urgency = String(fd.get("urgency") || "");
-          const prob = String(fd.get("problem") || "").trim();
+          var fd = new FormData(form);
+          var name = String(fd.get('name') || '').trim();
+          var email = String(fd.get('email') || '').trim();
+          var phone = String(fd.get('phone') || '').trim();
+          var businessType = String(fd.get('businessType') || '');
+          var urgency = String(fd.get('urgency') || '');
+          var prob = String(fd.get('problem') || '').trim();
 
-          if (name.length < 2) throw new Error("Enter a valid name.");
-          if (!email.includes("@")) throw new Error("Enter a valid email.");
-          if (phone.length < 8) throw new Error("Enter a valid phone.");
-          if (prob.length < 20)
-            throw new Error("Add more details (min 20 chars).");
+          if (name.length < 2) throw new Error('Enter a valid name.');
+          if (!email.includes('@')) throw new Error('Enter a valid email.');
+          if (phone.length < 8) throw new Error('Enter a valid phone.');
+          if (prob.length < 20) {
+            toggleError('err-problem', problemField, true);
+            throw new Error('Add more details (min 20 chars).');
+          }
+          toggleError('err-problem', problemField, false);
 
-          // Convert attachments to base64 (keep small for Apps Script limits)
-          const attachments = [];
-          for (const f of selectedFiles) {
-            const base64 = await fileToBase64(f);
-            attachments.push({
-              name: f.name,
-              mimeType: f.type || "application/octet-stream",
-              base64,
-            });
+          var attachments = [];
+          for (var i = 0; i < selectedFiles.length; i++) {
+            var f = selectedFiles[i];
+            var base64 = await fileToBase64(f);
+            attachments.push({ name: f.name, mimeType: f.type || 'application/octet-stream', base64: base64 });
           }
 
-          // Voice blob base64 (optional)
-          let voice = null;
+          var voice = null;
           if (voiceBlob) {
-            const vf = new File([voiceBlob], `voice-${Date.now()}.webm`, {
-              type: "audio/webm",
-            });
-            const base64 = await fileToBase64(vf);
-            voice = { name: vf.name, mimeType: vf.type, base64 };
+            var vf = new File([voiceBlob], 'voice-' + Date.now() + '.webm', { type: 'audio/webm' });
+            var vb64 = await fileToBase64(vf);
+            voice = { name: vf.name, mimeType: vf.type, base64: vb64 };
           }
 
-          const payload = {
-            name,
-            email,
-            phone,
-            businessType,
-            urgency,
+          var payload = {
+            name: name,
+            email: email,
+            phone: phone,
+            businessType: businessType,
+            urgency: urgency,
             problem: prob,
-            attachments,
-            voice,
-            userAgent: navigator.userAgent,
+            attachments: attachments,
+            voice: voice,
+            userAgent: navigator.userAgent
           };
 
           google.script.run
-            .withSuccessHandler((res) => {
+            .withSuccessHandler(function(res) {
               if (!res || !res.ok) {
-                setStatus(
-                  "❌ " +
-                    (res && res.message ? res.message : "Submission failed."),
-                  true,
-                );
+                setStatus((res && res.message ? res.message : 'Submission failed.'), true);
                 submitBtn.disabled = false;
+                mobileSubmit.disabled = false;
                 return;
               }
               form.reset();
               selectedFiles = [];
               renderFiles();
               voiceBlob = null;
-              audioEl.hidden = true;
-              audioEl.src = "";
-              count.textContent = "0";
-              setStatus(res.message, false);
+              audioEl.src = '';
+              voicePlayback.classList.remove('show');
+              charCount.textContent = '0';
+              setStatus('', false);
+              goToStep(1);
+              successOverlay.classList.add('show');
               submitBtn.disabled = false;
+              mobileSubmit.disabled = false;
             })
-            .withFailureHandler((err) => {
-              setStatus(
-                "❌ " + (err && err.message ? err.message : String(err)),
-                true,
-              );
+            .withFailureHandler(function(err) {
+              setStatus((err && err.message ? err.message : String(err)), true);
               submitBtn.disabled = false;
+              mobileSubmit.disabled = false;
             })
             .submitProblem(payload);
         } catch (err) {
-          setStatus("❌ " + (err.message || String(err)), true);
+          setStatus(err.message || String(err), true);
           submitBtn.disabled = false;
+          mobileSubmit.disabled = false;
         }
+      });
+
+      /* ===== INLINE VALIDATION on blur ===== */
+      form.name.addEventListener('blur', function() {
+        toggleError('err-name', form.name, form.name.value.trim().length < 2 && form.name.value.length > 0);
+      });
+      form.email.addEventListener('blur', function() {
+        var v = form.email.value.trim();
+        toggleError('err-email', form.email, v.length > 0 && (!v.includes('@') || v.length < 5));
+      });
+      form.phone.addEventListener('blur', function() {
+        toggleError('err-phone', form.phone, form.phone.value.trim().length > 0 && form.phone.value.trim().length < 8);
       });
     </script>
   </body>
