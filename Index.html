@@ -1,0 +1,829 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Submit Your Business Problem</title>
+    <style>
+      :root {
+        --bg: #070a12;
+        --text: #eaf0ff;
+        --muted: rgba(234, 240, 255, 0.7);
+        --stroke: rgba(234, 240, 255, 0.14);
+        --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+        --r: 18px;
+        --r2: 14px;
+        --focus: 0 0 0 4px rgba(120, 160, 255, 0.18);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          Inter,
+          system-ui,
+          Segoe UI,
+          Roboto,
+          Arial;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .bg {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            900px 600px at 15% 20%,
+            rgba(80, 130, 255, 0.16),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 600px at 85% 10%,
+            rgba(255, 120, 200, 0.12),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 600px at 70% 85%,
+            rgba(120, 255, 200, 0.1),
+            transparent 60%
+          );
+      }
+      .wrap {
+        width: min(980px, 92vw);
+        margin: 34px auto 40px;
+        position: relative;
+      }
+      .hero {
+        padding: 10px 4px 18px;
+      }
+      .brand {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid var(--stroke);
+        display: grid;
+        place-items: center;
+        box-shadow: var(--shadow);
+      }
+      .logo svg {
+        width: 22px;
+        height: 22px;
+        color: #dce6ff;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(22px, 3vw, 34px);
+        letter-spacing: -0.02em;
+      }
+      .sub {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+      .trust {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 14px 0 0 58px;
+      }
+      .pill {
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--stroke);
+        background: rgba(255, 255, 255, 0.04);
+        font-size: 12.5px;
+        color: rgba(234, 240, 255, 0.86);
+      }
+      .card {
+        margin-top: 12px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.08),
+          rgba(255, 255, 255, 0.05)
+        );
+        border: 1px solid var(--stroke);
+        border-radius: var(--r);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      form {
+        padding: 18px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        position: relative;
+      }
+      .field > span {
+        font-weight: 600;
+        font-size: 13px;
+        color: rgba(234, 240, 255, 0.92);
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(234, 240, 255, 0.14);
+        background: rgba(0, 0, 0, 0.22);
+        color: var(--text);
+        outline: none;
+        transition: 0.18s ease;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 140px;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: rgba(234, 240, 255, 0.45);
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: rgba(160, 190, 255, 0.55);
+        box-shadow: var(--focus);
+      }
+      .counter {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        font-size: 12px;
+        color: rgba(234, 240, 255, 0.55);
+      }
+      .hint {
+        border-radius: 12px;
+        border: 1px dashed rgba(234, 240, 255, 0.18);
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .hint p {
+        margin: 0;
+        color: rgba(234, 240, 255, 0.7);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      .uploader {
+        margin-top: 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(234, 240, 255, 0.12);
+        background: rgba(0, 0, 0, 0.18);
+        padding: 14px;
+      }
+      .uhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .uhead h3 {
+        margin: 0;
+        font-size: 14px;
+      }
+      .uhead p {
+        margin: 4px 0 0;
+        color: rgba(234, 240, 255, 0.65);
+        font-size: 12.5px;
+      }
+      .dropzone {
+        margin-top: 12px;
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px dashed rgba(234, 240, 255, 0.22);
+        background: rgba(255, 255, 255, 0.03);
+        cursor: pointer;
+        transition: 0.18s ease;
+      }
+      .dropzone.drag {
+        border-color: rgba(160, 190, 255, 0.75);
+        background: rgba(120, 160, 255, 0.12);
+      }
+      .dzInner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .dzIcon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        border: 1px solid rgba(234, 240, 255, 0.14);
+        background: rgba(255, 255, 255, 0.04);
+        display: grid;
+        place-items: center;
+      }
+      .dzIcon svg {
+        width: 22px;
+        height: 22px;
+        color: rgba(234, 240, 255, 0.85);
+      }
+      .fileList {
+        list-style: none;
+        padding: 10px 0 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .fileItem {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid rgba(234, 240, 255, 0.12);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .fileMeta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .fileMeta b {
+        font-size: 13px;
+      }
+      .fileMeta span {
+        font-size: 12px;
+        color: rgba(234, 240, 255, 0.55);
+      }
+      .btn {
+        border: none;
+        padding: 11px 14px;
+        border-radius: 14px;
+        cursor: pointer;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(234, 240, 255, 0.92);
+        border: 1px solid rgba(234, 240, 255, 0.16);
+        transition: 0.18s ease;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .primary {
+        background: linear-gradient(
+          135deg,
+          rgba(120, 160, 255, 0.55),
+          rgba(255, 120, 200, 0.35)
+        );
+        border: 1px solid rgba(220, 230, 255, 0.25);
+      }
+      .ghost {
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .voiceBox {
+        margin-top: 14px;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(234, 240, 255, 0.12);
+        background: rgba(0, 0, 0, 0.18);
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: center;
+      }
+      .voiceBox h3 {
+        margin: 0;
+        font-size: 14px;
+      }
+      .voiceBox p {
+        margin: 4px 0 0;
+        color: rgba(234, 240, 255, 0.65);
+        font-size: 12.5px;
+      }
+      .vright {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      audio {
+        max-width: 260px;
+      }
+      .actions {
+        margin-top: 16px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .status {
+        font-size: 13px;
+        color: rgba(234, 240, 255, 0.75);
+      }
+      .footerNote {
+        margin-top: 12px;
+        color: rgba(234, 240, 255, 0.55);
+        font-size: 12px;
+        line-height: 1.45;
+        border-top: 1px solid rgba(234, 240, 255, 0.1);
+        padding-top: 12px;
+      }
+      .foot {
+        margin-top: 14px;
+        text-align: center;
+        color: rgba(234, 240, 255, 0.45);
+        font-size: 12px;
+      }
+      @media (max-width: 740px) {
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+        .trust {
+          margin-left: 0;
+        }
+        .voiceBox {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        audio {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="bg"></div>
+    <main class="wrap">
+      <header class="hero">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2l9 5v10l-9 5-9-5V7l9-5Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M8.5 12.2l2.2 2.2 4.8-5"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div>
+            <h1>Tell us what’s broken — we’ll make it work.</h1>
+            <p class="sub">
+              Submit your business problem. Upload files or record a voice note.
+              We’ll respond with a clear solution plan.
+            </p>
+          </div>
+        </div>
+        <div class="trust">
+          <div class="pill">✅ Centralize data</div>
+          <div class="pill">📊 Live dashboards</div>
+          <div class="pill">⚙️ Automation</div>
+          <div class="pill">🔒 Private</div>
+        </div>
+      </header>
+
+      <section class="card">
+        <form id="form">
+          <div class="grid2">
+            <label class="field">
+              <span>Name</span>
+              <input
+                name="name"
+                required
+                minlength="2"
+                placeholder="Your name"
+              />
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input
+                name="email"
+                type="email"
+                required
+                placeholder="you@company.com"
+              />
+            </label>
+            <label class="field">
+              <span>Phone</span>
+              <input
+                name="phone"
+                required
+                minlength="8"
+                placeholder="+91 98765 43210"
+              />
+            </label>
+            <label class="field">
+              <span>Business Type</span>
+              <select name="businessType" required>
+                <option value="" selected disabled>Select</option>
+                <option>Real Estate</option>
+                <option>Training / Institute</option>
+                <option>Agency / Services</option>
+                <option>Retail / Store</option>
+                <option>Manufacturing</option>
+                <option>Other</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid2" style="margin-top: 14px">
+            <label class="field">
+              <span>Urgency</span>
+              <select name="urgency" required>
+                <option value="" selected disabled>Select</option>
+                <option>Low (this month)</option>
+                <option>Medium (this week)</option>
+                <option>High (ASAP)</option>
+              </select>
+            </label>
+            <div class="field hint">
+              <span>Write it like this</span>
+              <p>
+                <b>Where data lives</b> (WhatsApp/Excel/apps),
+                <b>who uses it</b>, and <b>output</b> you want (dashboard, lead
+                history, reminders, TAT).
+              </p>
+            </div>
+          </div>
+
+          <label class="field" style="margin-top: 14px">
+            <span>Describe the issue (detailed)</span>
+            <textarea
+              name="problem"
+              id="problem"
+              required
+              rows="7"
+              placeholder="Example: Leads come on WhatsApp, assignment is manual, no follow-up tracking, owners ask daily updates. Need capture + assignment + reminders + dashboard + lead history + TAT."
+            ></textarea>
+            <div class="counter"><span id="count">0</span>/2000</div>
+          </label>
+
+          <div class="uploader">
+            <div class="uhead">
+              <div>
+                <h3>Upload files (optional)</h3>
+                <p>Excel, PDF, images, docs. Drag & drop supported.</p>
+              </div>
+              <label class="btn ghost">
+                <input id="fileInput" type="file" multiple hidden />
+                Add files
+              </label>
+            </div>
+
+            <div id="dropzone" class="dropzone" tabindex="0">
+              <div class="dzInner">
+                <div class="dzIcon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 16V8"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M8.5 11.5 12 8l3.5 3.5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M20 16.5a4.5 4.5 0 0 0-4.2-4.48A6 6 0 1 0 4.2 15"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <b>Drop files here</b>
+                  <div
+                    style="color: rgba(234, 240, 255, 0.55); font-size: 12.5px"
+                  >
+                    or click “Add files”
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <ul id="fileList" class="fileList"></ul>
+          </div>
+
+          <div class="voiceBox">
+            <div>
+              <h3>Voice note (optional)</h3>
+              <p>Quickly explain the issue. Helps when it’s complex.</p>
+            </div>
+            <div class="vright">
+              <button type="button" class="btn" id="recordBtn">
+                🎙️ Record
+              </button>
+              <button type="button" class="btn ghost" id="stopBtn" disabled>
+                Stop
+              </button>
+              <audio id="audio" controls hidden></audio>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn primary" id="submitBtn" type="submit">
+              Submit Problem
+            </button>
+            <div class="status" id="status"></div>
+          </div>
+
+          <div class="footerNote">
+            Your details stay private. We contact you only about this request.
+          </div>
+        </form>
+      </section>
+
+      <footer class="foot">
+        © YourBrand — Custom systems that remove daily operational friction.
+      </footer>
+    </main>
+
+    <script>
+      const form = document.getElementById("form");
+      const statusEl = document.getElementById("status");
+      const submitBtn = document.getElementById("submitBtn");
+
+      const problem = document.getElementById("problem");
+      const count = document.getElementById("count");
+
+      const fileInput = document.getElementById("fileInput");
+      const dropzone = document.getElementById("dropzone");
+      const fileList = document.getElementById("fileList");
+
+      const recordBtn = document.getElementById("recordBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const audioEl = document.getElementById("audio");
+
+      let selectedFiles = [];
+      let voiceBlob = null;
+
+      problem.addEventListener("input", () => {
+        if (problem.value.length > 2000)
+          problem.value = problem.value.slice(0, 2000);
+        count.textContent = String(problem.value.length);
+      });
+
+      function setStatus(msg, isErr = false) {
+        statusEl.textContent = msg;
+        statusEl.style.color = isErr
+          ? "rgba(255,180,180,.95)"
+          : "rgba(234,240,255,.75)";
+      }
+
+      function bytesToHuman(bytes) {
+        const units = ["B", "KB", "MB", "GB"];
+        let i = 0,
+          b = bytes;
+        while (b >= 1024 && i < units.length - 1) {
+          b /= 1024;
+          i++;
+        }
+        return `${b.toFixed(b >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
+      }
+
+      function escapeHtml(s) {
+        return (s || "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#039;",
+            })[c],
+        );
+      }
+
+      function renderFiles() {
+        fileList.innerHTML = "";
+        selectedFiles.forEach((f, idx) => {
+          const li = document.createElement("li");
+          li.className = "fileItem";
+          li.innerHTML = `
+        <div class="fileMeta">
+          <b>${escapeHtml(f.name)}</b>
+          <span>${bytesToHuman(f.size)} • ${escapeHtml(f.type || "unknown")}</span>
+        </div>
+        <button type="button" class="btn ghost" data-rm="${idx}" style="padding:8px 10px;border-radius:12px;">Remove</button>
+      `;
+          fileList.appendChild(li);
+        });
+
+        fileList.querySelectorAll("[data-rm]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const i = Number(btn.getAttribute("data-rm"));
+            selectedFiles.splice(i, 1);
+            renderFiles();
+          });
+        });
+      }
+
+      fileInput.addEventListener("change", (e) => {
+        selectedFiles.push(...Array.from(e.target.files || []));
+        selectedFiles = selectedFiles.slice(0, 8);
+        renderFiles();
+        fileInput.value = "";
+      });
+
+      ["dragenter", "dragover"].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add("drag");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove("drag");
+        });
+      });
+
+      dropzone.addEventListener("drop", (e) => {
+        const files = Array.from(e.dataTransfer.files || []);
+        selectedFiles.push(...files);
+        selectedFiles = selectedFiles.slice(0, 8);
+        renderFiles();
+      });
+
+      dropzone.addEventListener("click", () => fileInput.click());
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("File read failed"));
+          reader.onload = () => {
+            const res = String(reader.result || "");
+            const base64 = res.split(",")[1] || "";
+            resolve(base64);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Voice recording
+      let mediaRecorder = null;
+
+      recordBtn.addEventListener("click", async () => {
+        try {
+          voiceBlob = null;
+          audioEl.hidden = true;
+          audioEl.src = "";
+
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+          });
+          const chunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach((t) => t.stop());
+            voiceBlob = new Blob(chunks, { type: "audio/webm" });
+            audioEl.src = URL.createObjectURL(voiceBlob);
+            audioEl.hidden = false;
+            setStatus("Voice note ready.", false);
+          };
+
+          mediaRecorder.start();
+          recordBtn.disabled = true;
+          stopBtn.disabled = false;
+          setStatus("Recording… click Stop when done", false);
+        } catch (e) {
+          setStatus("Microphone blocked/not available.", true);
+        }
+      });
+
+      stopBtn.addEventListener("click", () => {
+        if (mediaRecorder && mediaRecorder.state !== "inactive")
+          mediaRecorder.stop();
+        recordBtn.disabled = false;
+        stopBtn.disabled = true;
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        setStatus("Submitting…", false);
+
+        try {
+          const fd = new FormData(form);
+          const name = String(fd.get("name") || "").trim();
+          const email = String(fd.get("email") || "").trim();
+          const phone = String(fd.get("phone") || "").trim();
+          const businessType = String(fd.get("businessType") || "");
+          const urgency = String(fd.get("urgency") || "");
+          const prob = String(fd.get("problem") || "").trim();
+
+          if (name.length < 2) throw new Error("Enter a valid name.");
+          if (!email.includes("@")) throw new Error("Enter a valid email.");
+          if (phone.length < 8) throw new Error("Enter a valid phone.");
+          if (prob.length < 20)
+            throw new Error("Add more details (min 20 chars).");
+
+          // Convert attachments to base64 (keep small for Apps Script limits)
+          const attachments = [];
+          for (const f of selectedFiles) {
+            const base64 = await fileToBase64(f);
+            attachments.push({
+              name: f.name,
+              mimeType: f.type || "application/octet-stream",
+              base64,
+            });
+          }
+
+          // Voice blob base64 (optional)
+          let voice = null;
+          if (voiceBlob) {
+            const vf = new File([voiceBlob], `voice-${Date.now()}.webm`, {
+              type: "audio/webm",
+            });
+            const base64 = await fileToBase64(vf);
+            voice = { name: vf.name, mimeType: vf.type, base64 };
+          }
+
+          const payload = {
+            name,
+            email,
+            phone,
+            businessType,
+            urgency,
+            problem: prob,
+            attachments,
+            voice,
+            userAgent: navigator.userAgent,
+          };
+
+          google.script.run
+            .withSuccessHandler((res) => {
+              if (!res || !res.ok) {
+                setStatus(
+                  "❌ " +
+                    (res && res.message ? res.message : "Submission failed."),
+                  true,
+                );
+                submitBtn.disabled = false;
+                return;
+              }
+              form.reset();
+              selectedFiles = [];
+              renderFiles();
+              voiceBlob = null;
+              audioEl.hidden = true;
+              audioEl.src = "";
+              count.textContent = "0";
+              setStatus(res.message, false);
+              submitBtn.disabled = false;
+            })
+            .withFailureHandler((err) => {
+              setStatus(
+                "❌ " + (err && err.message ? err.message : String(err)),
+                true,
+              );
+              submitBtn.disabled = false;
+            })
+            .submitProblem(payload);
+        } catch (err) {
+          setStatus("❌ " + (err.message || String(err)), true);
+          submitBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
