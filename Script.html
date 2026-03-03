@@ -1,0 +1,280 @@
+<script>
+  (function () {
+    "use strict";
+
+    /* ── DOM refs ── */
+    var form = document.getElementById("form");
+    var statusEl = document.getElementById("status");
+    var submitBtn = document.getElementById("submitBtn");
+    var problem = document.getElementById("problem");
+    var count = document.getElementById("count");
+    var fileInput = document.getElementById("fileInput");
+    var dropzone = document.getElementById("dropzone");
+    var fileListEl = document.getElementById("fileList");
+    var recordBtn = document.getElementById("recordBtn");
+    var stopBtn = document.getElementById("stopBtn");
+    var audioEl = document.getElementById("audio");
+    var hamburger = document.getElementById("hamburger");
+    var navLinks = document.getElementById("navLinks");
+
+    var selectedFiles = [];
+    var voiceBlob = null;
+    var mediaRecorder = null;
+
+    /* ─────────────────────────────────
+       NAVBAR: hamburger + anchor nav
+    ───────────────────────────────── */
+    hamburger.addEventListener("click", function () {
+      hamburger.classList.toggle("open");
+      navLinks.classList.toggle("show");
+    });
+
+    /* Intercept anchor clicks: smooth scroll + close mobile menu */
+    document.querySelectorAll('.nav-links a[href^="#"]').forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        var targetId = this.getAttribute("href").slice(1);
+        var target = document.getElementById(targetId);
+        if (!target) return;
+
+        /* close mobile menu */
+        hamburger.classList.remove("open");
+        navLinks.classList.remove("show");
+
+        /* scroll with offset */
+        var navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 60;
+        var top = target.getBoundingClientRect().top + window.pageYOffset - navH;
+        window.scrollTo({ top: top, behavior: "smooth" });
+
+        /* update hash without jump */
+        history.pushState(null, "", "#" + targetId);
+      });
+    });
+
+    /* ── Scrollspy ── */
+    var sections = document.querySelectorAll("section[id]");
+    var navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
+
+    function updateScrollspy() {
+      var navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 60;
+      var scrollY = window.pageYOffset + navH + 40;
+      var current = "";
+
+      sections.forEach(function (sec) {
+        if (sec.offsetTop <= scrollY) {
+          current = sec.getAttribute("id");
+        }
+      });
+
+      navAnchors.forEach(function (a) {
+        a.classList.toggle("active", a.getAttribute("href") === "#" + current);
+      });
+    }
+
+    var spyTicking = false;
+    window.addEventListener("scroll", function () {
+      if (!spyTicking) {
+        requestAnimationFrame(function () { updateScrollspy(); spyTicking = false; });
+        spyTicking = true;
+      }
+    });
+    updateScrollspy();
+
+    /* ─────────────────────────────────
+       FORM: char counter
+    ───────────────────────────────── */
+    problem.addEventListener("input", function () {
+      if (problem.value.length > 2000) problem.value = problem.value.slice(0, 2000);
+      count.textContent = String(problem.value.length);
+    });
+
+    function setStatus(msg, isErr) {
+      statusEl.textContent = msg;
+      statusEl.style.color = isErr ? "rgba(255,180,180,.95)" : "rgba(234,240,255,.75)";
+    }
+
+    function bytesToHuman(bytes) {
+      var units = ["B", "KB", "MB", "GB"];
+      var i = 0, b = bytes;
+      while (b >= 1024 && i < units.length - 1) { b /= 1024; i++; }
+      return (b >= 10 || i === 0 ? b.toFixed(0) : b.toFixed(1)) + " " + units[i];
+    }
+
+    function escapeHtml(s) {
+      return (s || "").replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c];
+      });
+    }
+
+    /* ── File handling ── */
+    function renderFiles() {
+      fileListEl.innerHTML = "";
+      selectedFiles.forEach(function (f, idx) {
+        var li = document.createElement("li");
+        li.className = "fileItem";
+        li.innerHTML =
+          '<div class="fileMeta">' +
+            "<b>" + escapeHtml(f.name) + "</b>" +
+            "<span>" + bytesToHuman(f.size) + " &bull; " + escapeHtml(f.type || "unknown") + "</span>" +
+          "</div>" +
+          '<button type="button" class="btn ghost" data-rm="' + idx + '" style="padding:8px 10px;border-radius:12px;">Remove</button>';
+        fileListEl.appendChild(li);
+      });
+      fileListEl.querySelectorAll("[data-rm]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectedFiles.splice(Number(btn.getAttribute("data-rm")), 1);
+          renderFiles();
+        });
+      });
+    }
+
+    fileInput.addEventListener("change", function (e) {
+      selectedFiles.push.apply(selectedFiles, Array.from(e.target.files || []));
+      selectedFiles = selectedFiles.slice(0, 8);
+      renderFiles();
+      fileInput.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach(function (ev) {
+      dropzone.addEventListener(ev, function (e) {
+        e.preventDefault(); e.stopPropagation();
+        dropzone.classList.add("drag");
+      });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      dropzone.addEventListener(ev, function (e) {
+        e.preventDefault(); e.stopPropagation();
+        dropzone.classList.remove("drag");
+      });
+    });
+    dropzone.addEventListener("drop", function (e) {
+      var files = Array.from(e.dataTransfer.files || []);
+      selectedFiles.push.apply(selectedFiles, files);
+      selectedFiles = selectedFiles.slice(0, 8);
+      renderFiles();
+    });
+    dropzone.addEventListener("click", function () { fileInput.click(); });
+
+    function fileToBase64(file) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onerror = function () { reject(new Error("File read failed")); };
+        reader.onload = function () {
+          var res = String(reader.result || "");
+          resolve(res.split(",")[1] || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* ── Voice recording ── */
+    recordBtn.addEventListener("click", function () {
+      voiceBlob = null;
+      audioEl.hidden = true;
+      audioEl.src = "";
+
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var chunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = function (e) {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        mediaRecorder.onstop = function () {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          voiceBlob = new Blob(chunks, { type: "audio/webm" });
+          audioEl.src = URL.createObjectURL(voiceBlob);
+          audioEl.hidden = false;
+          setStatus("Voice note ready.", false);
+        };
+        mediaRecorder.start();
+        recordBtn.disabled = true;
+        stopBtn.disabled = false;
+        setStatus("Recording\u2026 click Stop when done", false);
+      }).catch(function () {
+        setStatus("Microphone blocked/not available.", true);
+      });
+    });
+
+    stopBtn.addEventListener("click", function () {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      recordBtn.disabled = false;
+      stopBtn.disabled = true;
+    });
+
+    /* ── Form submit ── */
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      setStatus("Submitting\u2026", false);
+
+      (async function () {
+        try {
+          var fd = new FormData(form);
+          var name = String(fd.get("name") || "").trim();
+          var email = String(fd.get("email") || "").trim();
+          var phone = String(fd.get("phone") || "").trim();
+          var businessType = String(fd.get("businessType") || "");
+          var urgency = String(fd.get("urgency") || "");
+          var prob = String(fd.get("problem") || "").trim();
+
+          if (name.length < 2) throw new Error("Enter a valid name.");
+          if (!email.includes("@")) throw new Error("Enter a valid email.");
+          if (phone.length < 8) throw new Error("Enter a valid phone.");
+          if (prob.length < 20) throw new Error("Add more details (min 20 chars).");
+
+          var attachments = [];
+          for (var i = 0; i < selectedFiles.length; i++) {
+            var f = selectedFiles[i];
+            var base64 = await fileToBase64(f);
+            attachments.push({ name: f.name, mimeType: f.type || "application/octet-stream", base64: base64 });
+          }
+
+          var voice = null;
+          if (voiceBlob) {
+            var vf = new File([voiceBlob], "voice-" + Date.now() + ".webm", { type: "audio/webm" });
+            var vb64 = await fileToBase64(vf);
+            voice = { name: vf.name, mimeType: vf.type, base64: vb64 };
+          }
+
+          var payload = {
+            name: name,
+            email: email,
+            phone: phone,
+            businessType: businessType,
+            urgency: urgency,
+            problem: prob,
+            attachments: attachments,
+            voice: voice,
+            userAgent: navigator.userAgent
+          };
+
+          google.script.run
+            .withSuccessHandler(function (res) {
+              if (!res || !res.ok) {
+                setStatus("\u274c " + (res && res.message ? res.message : "Submission failed."), true);
+                submitBtn.disabled = false;
+                return;
+              }
+              form.reset();
+              selectedFiles = [];
+              renderFiles();
+              voiceBlob = null;
+              audioEl.hidden = true;
+              audioEl.src = "";
+              count.textContent = "0";
+              setStatus(res.message, false);
+              submitBtn.disabled = false;
+            })
+            .withFailureHandler(function (err) {
+              setStatus("\u274c " + (err && err.message ? err.message : String(err)), true);
+              submitBtn.disabled = false;
+            })
+            .submitProblem(payload);
+        } catch (err) {
+          setStatus("\u274c " + (err.message || String(err)), true);
+          submitBtn.disabled = false;
+        }
+      })();
+    });
+  })();
+</script>
